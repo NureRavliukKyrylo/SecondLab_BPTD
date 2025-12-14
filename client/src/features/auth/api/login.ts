@@ -4,6 +4,6 @@ import { type LoginRequestData, type LoginResponse } from "../types/AuthTypes";
 export const loginRequest = async (
   data: LoginRequestData
 ): Promise<LoginResponse> => {
-  const response = await axiosClient.post<LoginResponse>("/auth/login/", data);
+  const response = await axiosClient.post<LoginResponse>("/login", data);
   return response.data;
 };

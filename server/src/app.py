@@ -1,12 +1,13 @@
-# src/app.py
 from flask import Flask
+from flask_cors import CORS
 from src.routes import bp as api_routes
 from src.config import Config
-from src.utils.client_keys import load_from_disk
+from src.utils.client_key_store import load_from_disk
 
 def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
+    CORS(app)
     load_from_disk()
     app.register_blueprint(api_routes, url_prefix="/")
     return app
