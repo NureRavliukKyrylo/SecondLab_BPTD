@@ -49,14 +49,57 @@ def get_public_pem() -> str:
 
 
 def decrypt_base64(encrypted_b64: str) -> str:
-    """Decrypt base64 ciphertext using server private key and OAEP+SHA256.
-    Returns decoded plaintext string.
-    """
-    private_key = load_private_key()
-    cipher = PKCS1_OAEP.new(private_key, hashAlgo=SHA256)
-    ciphertext = base64.b64decode(encrypted_b64)
-    plaintext = cipher.decrypt(ciphertext)
-    return plaintext.decode("utf-8")
+    print("=== DECRYPT START ===")
+
+    try:
+        print("Encrypted base64 length:", len(encrypted_b64))
+        print("Encrypted base64 preview:", encrypted_b64[:60], "...")
+
+        private_key = load_private_key()
+        print("Private key loaded")
+        print("Private key size (bits):", private_key.size_in_bits())
+
+        cipher = PKCS1_OAEP.new(private_key, hashAlgo=SHA256)
+        print("OAEP cipher initialized (SHA256)")
+
+        ciphertext = base64.b64decode(encrypted_b64)
+        print("Base64 decoded OK")
+        print("Ciphertext length (bytes):", len(ciphertext))
+
+        # 🔴 КРИТИЧНА ПЕРЕВІРКА РОЗМІРУ
+        expected_len = private_key.size_in_bytes()
+        print("Expected ciphertext length:", expected_len)
+
+        if len(ciphertext) != expected_len:
+            print("❌ ERROR: Ciphertext length mismatch!")
+            print("→ Probably wrong key or broken base64")
+            raise ValueError("Invalid ciphertext length")
+
+        plaintext = cipher.decrypt(ciphertext)
+        print("✅ RSA decryption OK")
+        print("Plaintext bytes:", len(plaintext))
+
+        try:
+            decoded = plaintext.decode("utf-8")
+            print("UTF-8 decode OK")
+            print("PLAINTEXT:", decoded)
+            print("=== DECRYPT END ===")
+            return decoded
+        except UnicodeDecodeError:
+            print("❌ ERROR: UTF-8 decode failed")
+            raise
+
+    except ValueError as e:
+        print("❌ VALUE ERROR:", str(e))
+        print("→ Most likely:")
+        print("  - wrong RSA key")
+        print("  - OAEP hash mismatch (SHA1 vs SHA256)")
+        print("  - corrupted ciphertext")
+        raise
+
+    except Exception as e:
+        print("❌ UNEXPECTED ERROR:", type(e).__name__, str(e))
+        raise
 
 
 def encrypt_base64_for_client(message: str, client_pubkey_pem: str) -> str:

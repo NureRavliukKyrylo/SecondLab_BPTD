@@ -7,10 +7,12 @@ export const LoginForm = () => {
 
   const [email, setEmail] = useState<string>("");
   const [password, setPassword] = useState<string>("");
+  const [result, setResult] = useState<string>("");
 
   const handleSubmit = async () => {
     try {
       const result = await login(email, password);
+      setResult(result);
       console.log("Login success:", result);
     } catch (err) {
       console.error("Login error:", err);
@@ -54,6 +56,7 @@ export const LoginForm = () => {
           >
             {isLoading ? "Loading..." : "Sign In"}
           </button>
+          {result && <div className={styles.result}>Result: {result}</div>}
         </div>
       </div>
     </div>

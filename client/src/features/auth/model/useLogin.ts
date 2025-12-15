@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getPublicKey } from "../api/getPublicKey";
 import { loginRequest } from "../api/login";
 import { generateClientKeyPair } from "../../../shared/helpers/rsa/generateKeys";
@@ -19,9 +19,11 @@ export const useLogin = () => {
 
     getPublicKey().then((res) => {
       setServerPublicKey(res.publicKey);
+      console.log("Server public key (response)", res.publicKey);
     });
-    console.log(publicKey);
-    console.log(privateKey);
+
+    console.log("Client public key", publicKey);
+    console.log("Client private key", privateKey);
   }, []);
 
   const login = async (email: string, password: string) => {
@@ -45,7 +47,8 @@ export const useLogin = () => {
           clientPrivateKey,
           response.encrypted
         );
-        return JSON.parse(decrypted);
+        console.log(decrypted);
+        return decrypted;
       }
 
       return response;

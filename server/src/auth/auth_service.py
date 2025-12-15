@@ -1,6 +1,6 @@
 # src/auth/auth_service.py
 users = {
-    "admin": "12345",
+    "admin@gmail.com": "12345",
     "test": "testpass"
 }
 

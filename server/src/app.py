@@ -13,6 +13,6 @@ def create_app():
 
 if __name__ == "__main__":
     app = create_app()
-    from src.crypto.rsa import generate_keys
+    from .crypto.rsa import generate_keys
     generate_keys(app.config.get("RSA_KEY_SIZE", 2048))
     app.run(debug=app.config.get("DEBUG", True), host="0.0.0.0", port=5000)

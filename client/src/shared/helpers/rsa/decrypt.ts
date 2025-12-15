@@ -7,7 +7,13 @@ export const decryptWithPrivateKey = (
   const privateKey = forge.pki.privateKeyFromPem(privateKeyPem);
 
   const decoded = forge.util.decode64(encrypted);
-  const decrypted = privateKey.decrypt(decoded, "RSA-OAEP");
+
+  const decrypted = privateKey.decrypt(decoded, "RSA-OAEP", {
+    md: forge.md.sha256.create(),
+    mgf1: {
+      md: forge.md.sha256.create(),
+    },
+  });
 
   return decrypted;
 };

@@ -12,7 +12,7 @@ generate_keys()
 @bp.route("/pubkey", methods=["GET"])
 def get_pubkey():
     pub_pem = get_public_pem()
-    return jsonify({"public_key": pub_pem}), 200
+    return jsonify({"publicKey": pub_pem}), 200
 
 
 @bp.route("/login", methods=["POST"])
@@ -36,7 +36,7 @@ def login():
         return jsonify({"error": "decryption_failed"}), 400
 
     ok = auth_service.check_credentials(email, password)
-    response_text = "OK" if ok else "ERROR"
+    response_text = "Successful login to the system" if ok else "Either email or password is incorrect"
 
     try:
         encrypted_response = encrypt_base64_for_client(response_text, client_public_key)
